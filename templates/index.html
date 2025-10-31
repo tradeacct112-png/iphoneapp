@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SpikeTrade{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Connection Card -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-plug"></i> Questrade Connection
+                </h5>
+                
+                <div id="connectionForm">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">
+                            <i class="bi bi-key"></i>
+                        </span>
+                        <input type="password" 
+                               class="form-control" 
+                               id="refreshToken" 
+                               placeholder="Enter Questrade Refresh Token"
+                               autocomplete="off">
+                        <button class="btn btn-primary" onclick="connectQuestrade()">
+                            <i class="bi bi-plug-fill"></i> Connect
+                        </button>
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> 
+                        Enter your Questrade API refresh token to access live market data. 
+                        Your token is stored securely in your session and never saved to disk.
+                    </small>
+                </div>
+                
+                <div id="disconnectSection" class="d-none">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill"></i> Connected to Questrade
+                    </div>
+                    <button class="btn btn-danger" onclick="disconnectQuestrade()">
+                        <i class="bi bi-plug"></i> Disconnect
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Live Trading Section -->
+    <div class="col-lg-8 col-md-12">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-graph-up"></i> Live Trading Signals
+                    </h5>
+                    <div>
+                        <select class="form-select form-select-sm d-inline-block w-auto" id="symbolSelect">
+                            {% for symbol in settings.symbols %}
+                            <option value="{{ symbol }}">{{ symbol }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-success ms-2" id="startStreamBtn" onclick="startStream()" disabled>
+                            <i class="bi bi-play-fill"></i> Start
+                        </button>
+                        <button class="btn btn-sm btn-danger ms-2 d-none" id="stopStreamBtn" onclick="stopStream()">
+                            <i class="bi bi-stop-fill"></i> Stop
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Price Display -->
+                <div class="row mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <small class="text-muted">Current Price</small>
+                            <h4 id="currentPrice" class="mb-0">--</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <small class="text-muted">Change</small>
+                            <h4 id="priceChange" class="mb-0">--</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <small class="text-muted">Volume</small>
+                            <h4 id="volume" class="mb-0">--</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <small class="text-muted">Buy Signal</small>
+                            <h4 id="buySignal" class="mb-0">--</h4>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chart -->
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Indicators Panel -->
+    <div class="col-lg-4 col-md-12">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-speedometer"></i> Technical Indicators
+                </h5>
+                
+                <div class="indicator-list">
+                    <div class="indicator-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">RSI</span>
+                            <span id="rsiValue" class="badge bg-secondary">--</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div id="rsiProgress" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">MFI</span>
+                            <span id="mfiValue" class="badge bg-secondary">--</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div id="mfiProgress" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="indicator-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">OBV</span>
+                            <span id="obvValue" class="badge bg-secondary">--</span>
+                        </div>
+                        <small class="text-muted">On-Balance Volume</small>
+                    </div>
+                    
+                    <div class="indicator-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">VWAP</span>
+                            <span id="vwapValue" class="badge bg-secondary">--</span>
+                        </div>
+                        <small class="text-muted">Volume-Weighted Avg Price</small>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <!-- Signal Alerts -->
+                <div id="signalAlerts">
+                    <h6 class="mb-2">
+                        <i class="bi bi-bell"></i> Recent Signals
+                    </h6>
+                    <div id="signalList" class="alert-list">
+                        <p class="text-muted small mb-0">No signals yet. Start streaming to see live alerts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-bar-chart"></i> Trading Statistics
+                </h5>
+                <div class="row text-center">
+                    <div class="col-6 col-md-3 mb-3 mb-md-0">
+                        <div class="stat-box">
+                            <i class="bi bi-trophy fs-1 text-success"></i>
+                            <h3 id="winRate" class="mt-2 mb-0">--</h3>
+                            <small class="text-muted">Win Rate</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3 mb-md-0">
+                        <div class="stat-box">
+                            <i class="bi bi-graph-up fs-1 text-primary"></i>
+                            <h3 id="totalTrades" class="mt-2 mb-0">--</h3>
+                            <small class="text-muted">Total Trades</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-box">
+                            <i class="bi bi-currency-dollar fs-1 text-success"></i>
+                            <h3 id="totalProfit" class="mt-2 mb-0">--</h3>
+                            <small class="text-muted">Total Profit</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-box">
+                            <i class="bi bi-wallet2 fs-1 text-info"></i>
+                            <h3 id="activePositions" class="mt-2 mb-0">0</h3>
+                            <small class="text-muted">Active Positions</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let priceChart = null;
+let priceData = [];
+let timeLabels = [];
+
+// Initialize chart
+function initChart() {
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    priceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: timeLabels,
+            datasets: [{
+                label: 'Price',
+                data: priceData,
+                borderColor: '#3B5A7D',
+                backgroundColor: 'rgba(59, 90, 125, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false
+                }
+            }
+        }
+    });
+}
+
+// Update chart with new data
+function updateChart(price, timestamp) {
+    const time = new Date(timestamp).toLocaleTimeString();
+    
+    timeLabels.push(time);
+    priceData.push(price);
+    
+    // Keep last 50 points
+    if (timeLabels.length > 50) {
+        timeLabels.shift();
+        priceData.shift();
+    }
+    
+    priceChart.update();
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initChart();
+    checkConnectionStatus();
+});
+</script>
+{% endblock %}

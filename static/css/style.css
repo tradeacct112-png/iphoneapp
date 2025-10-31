@@ -1,0 +1,306 @@
+/* SpikeTrade Mobile-Responsive Styles */
+
+:root {
+    --primary-color: #3B5A7D;
+    --secondary-color: #4A6B8A;
+    --success-color: #10B981;
+    --danger-color: #EF4444;
+    --warning-color: #D97706;
+    --bg-light: #FAFBFC;
+    --text-dark: #1A2332;
+    --border-color: #D4DAE4;
+}
+
+/* Base Styles */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Mobile-First Typography */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-dark);
+}
+
+/* Navigation */
+.navbar-brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    font-weight: 600;
+}
+
+/* Stat Cards */
+.stat-card {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.stat-box {
+    padding: 1.5rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Charts */
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        height: 250px;
+    }
+}
+
+/* Indicator Progress Bars */
+.indicator-item {
+    padding: 0.75rem;
+    background: var(--bg-light);
+    border-radius: 8px;
+}
+
+.progress {
+    border-radius: 4px;
+}
+
+.progress-bar {
+    background-color: var(--primary-color);
+    transition: width 0.3s ease;
+}
+
+/* Buttons - Touch Friendly */
+.btn {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+}
+
+.btn-sm {
+    min-height: 36px;
+    padding: 0.5rem 1rem;
+}
+
+.btn-lg {
+    min-height: 52px;
+    padding: 1rem 2rem;
+}
+
+/* Forms - Mobile Optimized */
+.form-control, .form-select {
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(59, 90, 125, 0.25);
+}
+
+.input-group-text {
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-color);
+}
+
+/* Tables - Responsive */
+.table-responsive {
+    border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background-color: var(--bg-light);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Signal Alerts */
+.alert-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.signal-alert {
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid var(--primary-color);
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.signal-alert.buy {
+    border-left-color: var(--success-color);
+}
+
+.signal-alert.sell {
+    border-left-color: var(--danger-color);
+}
+
+/* Badges */
+.badge {
+    padding: 0.5rem 0.75rem;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+/* Footer */
+.footer {
+    background-color: white;
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+}
+
+/* Connection Status */
+#connectionStatus {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Loading Spinner */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Responsive Utilities */
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .btn-group-mobile {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .btn-group-mobile .btn {
+        width: 100%;
+    }
+}
+
+/* Landscape Mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+    .chart-container {
+        height: 200px;
+    }
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 991px) {
+    .navbar-nav {
+        flex-direction: row;
+    }
+    
+    .nav-item {
+        margin-left: 0.5rem;
+    }
+}
+
+/* Desktop */
+@media (min-width: 992px) {
+    .chart-container {
+        height: 350px;
+    }
+}
+
+/* Dark Mode Support (Optional) */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-light: #1a1a1a;
+        --text-dark: #ffffff;
+    }
+    
+    body {
+        background-color: #1a1a1a;
+        color: #ffffff;
+    }
+    
+    .card {
+        background-color: #2a2a2a;
+        color: #ffffff;
+    }
+    
+    .stat-card, .stat-box {
+        background-color: #2a2a2a;
+    }
+    
+    .table {
+        color: #ffffff;
+    }
+    
+    .table th {
+        background-color: #2a2a2a;
+    }
+}
+
+/* Accessibility Improvements */
+.btn:focus, .form-control:focus, .form-select:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* Touch Targets */
+a, button {
+    -webkit-tap-highlight-color: rgba(59, 90, 125, 0.3);
+}
+
+/* Smooth Scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Print Styles */
+@media print {
+    .navbar, .footer, .btn {
+        display: none;
+    }
+    
+    .card {
+        break-inside: avoid;
+    }
+}

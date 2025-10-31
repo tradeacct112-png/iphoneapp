@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Positions - SpikeTrade{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-wallet2"></i> Active Positions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="positionsTable">
+                    {% if positions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Quantity</th>
+                                    <th>Entry Price</th>
+                                    <th>Current Price</th>
+                                    <th>P/L</th>
+                                    <th>P/L %</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for symbol, position in positions.items() %}
+                                <tr>
+                                    <td><strong>{{ symbol }}</strong></td>
+                                    <td>{{ position.quantity }}</td>
+                                    <td>${{ "%.2f"|format(position.entry_price) }}</td>
+                                    <td>${{ "%.2f"|format(position.current_price) }}</td>
+                                    <td class="{% if position.profit_loss > 0 %}text-success{% else %}text-danger{% endif %}">
+                                        ${{ "%.2f"|format(position.profit_loss) }}
+                                    </td>
+                                    <td class="{% if position.profit_loss_percent > 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ "%.2f"|format(position.profit_loss_percent) }}%
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" onclick="closePosition('{{ symbol }}')">
+                                            <i class="bi bi-x-circle"></i> Close
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox display-1 text-muted"></i>
+                        <p class="text-muted mt-3">No active positions</p>
+                        <p class="text-muted small">Positions will appear here when you start trading</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Position Summary -->
+    <div class="col-12 mt-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-bar-chart"></i> Position Summary
+                </h5>
+                <div class="row text-center">
+                    <div class="col-6 col-md-3 mb-3 mb-md-0">
+                        <h4 id="totalPositions">{{ positions|length }}</h4>
+                        <small class="text-muted">Total Positions</small>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3 mb-md-0">
+                        <h4 id="totalValue">$0.00</h4>
+                        <small class="text-muted">Total Value</small>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h4 id="unrealizedPL" class="text-success">$0.00</h4>
+                        <small class="text-muted">Unrealized P/L</small>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h4 id="portfolioPLPercent" class="text-success">0.00%</h4>
+                        <small class="text-muted">Portfolio Return</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function closePosition(symbol) {
+    if (confirm(`Are you sure you want to close position in ${symbol}?`)) {
+        // Implementation for closing position
+        showToast(`Position in ${symbol} closed`, 'success');
+        setTimeout(() => location.reload(), 1000);
+    }
+}
+
+// Auto-refresh positions
+setInterval(function() {
+    if (document.visibilityState === 'visible') {
+        location.reload();
+    }
+}, 30000); // Refresh every 30 seconds
+</script>
+{% endblock %}

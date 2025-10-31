@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - SpikeTrade{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear"></i> Trading Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="settingsForm">
+                    <!-- Trading Symbols -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-list-ul"></i> Trading Symbols
+                        </h6>
+                        <div class="mb-3">
+                            <label class="form-label">Symbols (comma-separated)</label>
+                            <input type="text" class="form-control" id="symbols" 
+                                   value="{{ settings.symbols|join(', ') }}"
+                                   placeholder="AAPL, TSLA, MSFT">
+                            <small class="text-muted">Enter stock symbols separated by commas</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Data Settings -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-clock"></i> Data Settings
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Interval</label>
+                                <select class="form-select" id="interval">
+                                    <option value="1min" {% if settings.interval == '1min' %}selected{% endif %}>1 Minute</option>
+                                    <option value="5min" {% if settings.interval == '5min' %}selected{% endif %}>5 Minutes</option>
+                                    <option value="15min" {% if settings.interval == '15min' %}selected{% endif %}>15 Minutes</option>
+                                    <option value="30min" {% if settings.interval == '30min' %}selected{% endif %}>30 Minutes</option>
+                                    <option value="1h" {% if settings.interval == '1h' %}selected{% endif %}>1 Hour</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Warmup Bars</label>
+                                <input type="number" class="form-control" id="warmup_bars" 
+                                       value="{{ settings.warmup_bars }}" min="20" max="200">
+                                <small class="text-muted">Data points needed before trading (20-200)</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Spike Detection -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-lightning"></i> Spike Detection
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Spike Threshold</label>
+                                <input type="number" class="form-control" id="spike_threshold" 
+                                       value="{{ settings.spike_threshold }}" step="0.1" min="0.1" max="5.0">
+                                <small class="text-muted">Minimum threshold for spike detection (0.1-5.0)</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Cooldown (minutes)</label>
+                                <input type="number" class="form-control" id="spike_cooldown_minutes" 
+                                       value="{{ settings.spike_cooldown_minutes }}" min="1" max="60">
+                                <small class="text-muted">Time between spikes (1-60 min)</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Technical Indicators -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-speedometer"></i> Technical Indicators
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">RSI Period</label>
+                                <input type="number" class="form-control" id="rsi_period" 
+                                       value="{{ settings.rsi_period }}" min="5" max="50">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">MFI Period</label>
+                                <input type="number" class="form-control" id="mfi_period" 
+                                       value="{{ settings.mfi_period }}" min="5" max="50">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Bollinger Period</label>
+                                <input type="number" class="form-control" id="bollinger_period" 
+                                       value="{{ settings.bollinger_period }}" min="10" max="50">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Bollinger Std Dev</label>
+                                <input type="number" class="form-control" id="bollinger_std" 
+                                       value="{{ settings.bollinger_std }}" step="0.1" min="1.0" max="3.0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Trading Parameters -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-graph-up"></i> Trading Parameters
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Buy Signal Threshold</label>
+                                <input type="number" class="form-control" id="buy_signal_threshold" 
+                                       value="{{ settings.buy_signal_threshold }}" step="0.05" min="0.5" max="1.0">
+                                <small class="text-muted">Minimum probability (0.5-1.0)</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Position Size</label>
+                                <input type="number" class="form-control" id="position_size" 
+                                       value="{{ settings.position_size }}" min="1" max="10000">
+                                <small class="text-muted">Number of shares per trade</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stop Loss %</label>
+                                <input type="number" class="form-control" id="stop_loss_percent" 
+                                       value="{{ settings.stop_loss_percent }}" step="0.5" min="0.5" max="10.0">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Take Profit %</label>
+                                <input type="number" class="form-control" id="take_profit_percent" 
+                                       value="{{ settings.take_profit_percent }}" step="0.5" min="1.0" max="20.0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Indicator Weights -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-sliders"></i> Indicator Weights (Total: 100%)
+                        </h6>
+                        <div class="row">
+                            {% for indicator, weight in settings.indicator_weights.items() %}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ indicator|replace('_', ' ')|title }}</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control weight-input" 
+                                           id="weight_{{ indicator }}" 
+                                           value="{{ (weight * 100)|round|int }}" 
+                                           step="5" min="0" max="100">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="weightTotal" class="alert alert-info mt-2">
+                            Total Weight: <strong>100%</strong>
+                        </div>
+                    </div>
+                    
+                    <!-- Options -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="bi bi-toggles"></i> Options
+                        </h6>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="auto_trading_enabled"
+                                   {% if settings.auto_trading_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="auto_trading_enabled">
+                                Enable Auto Trading
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="notification_enabled"
+                                   {% if settings.notification_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="notification_enabled">
+                                Enable Notifications
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Save Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-save"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Calculate total weight
+function updateWeightTotal() {
+    const weights = document.querySelectorAll('.weight-input');
+    let total = 0;
+    weights.forEach(input => {
+        total += parseFloat(input.value) || 0;
+    });
+    
+    const totalEl = document.getElementById('weightTotal');
+    totalEl.innerHTML = `Total Weight: <strong>${total}%</strong>`;
+    
+    if (total !== 100) {
+        totalEl.className = 'alert alert-warning mt-2';
+    } else {
+        totalEl.className = 'alert alert-success mt-2';
+    }
+}
+
+// Add event listeners to weight inputs
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.weight-input').forEach(input => {
+        input.addEventListener('input', updateWeightTotal);
+    });
+    updateWeightTotal();
+});
+
+// Handle form submission
+document.getElementById('settingsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveSettings();
+});
+
+function saveSettings() {
+    const settings = {
+        symbols: document.getElementById('symbols').value.split(',').map(s => s.trim()),
+        interval: document.getElementById('interval').value,
+        warmup_bars: parseInt(document.getElementById('warmup_bars').value),
+        spike_threshold: parseFloat(document.getElementById('spike_threshold').value),
+        spike_cooldown_minutes: parseInt(document.getElementById('spike_cooldown_minutes').value),
+        rsi_period: parseInt(document.getElementById('rsi_period').value),
+        mfi_period: parseInt(document.getElementById('mfi_period').value),
+        bollinger_period: parseInt(document.getElementById('bollinger_period').value),
+        bollinger_std: parseFloat(document.getElementById('bollinger_std').value),
+        buy_signal_threshold: parseFloat(document.getElementById('buy_signal_threshold').value),
+        position_size: parseInt(document.getElementById('position_size').value),
+        stop_loss_percent: parseFloat(document.getElementById('stop_loss_percent').value),
+        take_profit_percent: parseFloat(document.getElementById('take_profit_percent').value),
+        auto_trading_enabled: document.getElementById('auto_trading_enabled').checked,
+        notification_enabled: document.getElementById('notification_enabled').checked,
+        indicator_weights: {}
+    };
+    
+    // Collect indicator weights
+    document.querySelectorAll('.weight-input').forEach(input => {
+        const indicator = input.id.replace('weight_', '');
+        settings.indicator_weights[indicator] = parseFloat(input.value) / 100;
+    });
+    
+    fetch('/api/settings', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(settings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Settings saved successfully!', 'success');
+        } else {
+            showToast('Error: ' + data.error, 'danger');
+        }
+    })
+    .catch(error => {
+        showToast('Error saving settings', 'danger');
+    });
+}
+</script>
+{% endblock %}
